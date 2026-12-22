@@ -4,10 +4,17 @@
     "water": 2.0,
     "power": 10.0
   },
+  "token_expiry_warn_days": 7,
+  "error_alert_cooldown_seconds": 21600,
   "notify": {
-    "type": "none",
-    "server": "",
-    "webhook": "",
-    "sendkey_url": ""
+    "mail": {
+      "enabled": true,
+      "url": "http://127.0.0.1:8095/internal/mail/send",
+      "token_file": "~/server/secrets/mail/token",
+      "token_env": "MAIL_API_TOKEN",
+      "token": "",
+      "to": [],
+      "from_name": "水电监控"
+    }
   }
 }

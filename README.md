@@ -7,14 +7,17 @@
 - 定时轮询 `getDeviceListByRecharge` 接口，获取水表、电表当前读数
 - 读数写入 `history.jsonl` 作为历史
 - 低于阈值时告警（同一低值只告警一次，恢复后重置）
-- 支持多种推送：Bark（iOS）、企业微信群机器人、Server酱；也可只打日志
+- token 即将过期（默认剩余 7 天内）或已过期时告警，同一 token 只提醒一次
+- 接口/凭证异常时告警，默认 6 小时冷却期内不重复发信，恢复后自动重置
+- 告警统一走本机内部邮件网关（`scripts/Mail-api`，`127.0.0.1:8095`）
 
 ## 文件
 
 | 文件 | 说明 |
 |---|---|
 | `monitor.py` | 主脚本 |
-| `config.json` | 配置文件（阈值、轮询间隔、推送） |
+| `config.json` | 配置文件（阈值、轮询间隔、邮件网关） |
+| `config.local.json` | 本地私有配置，覆盖 `config.json`（放收件人邮箱，**不入库**） |
 | `token.txt` | 青寓侠登录 token（**不入库**，需自行放置） |
 | `history.jsonl` | 每次抓取的读数历史（不入库） |
 | `state.json` | 告警去重状态（不入库） |
@@ -52,11 +55,18 @@ token 的 `exp` 字段可解出过期时间（约 180 天），到期后重新�
     "water": 2.0,
     "power": 10.0
   },
+  "token_expiry_warn_days": 7,
+  "error_alert_cooldown_seconds": 21600,
   "notify": {
-    "type": "none",
-    "server": "",
-    "webhook": "",
-    "sendkey_url": ""
+    "mail": {
+      "enabled": true,
+      "url": "http://127.0.0.1:8095/internal/mail/send",
+      "token_file": "~/server/secrets/mail/token",
+      "token_env": "MAIL_API_TOKEN",
+      "token": "",
+      "to": [],
+      "from_name": "水电监控"
+    }
   }
 }
 ```
@@ -64,11 +74,26 @@ token 的 `exp` 字段可解出过期时间（约 180 天），到期后重新�
 - `interval_seconds`：轮询间隔（秒），默认 900（15 分钟）
 - `thresholds.water`：水表低于该读数（吨）告警，默认 2.0
 - `thresholds.power`：电表低于该读数（度）告警，默认 10.0
-- `notify.type`：
-  - `none`：只打印日志
-  - `bark`：填 `notify.server`，如 `https://api.day.app/你的key`
-  - `wecom`：填 `notify.webhook`（企业微信群机器人 Webhook 地址）
-  - `serverchan`：填 `notify.sendkey_url`
+- `token_expiry_warn_days`：token 剩余有效期不足该天数（默认 7）时邮件提醒
+- `error_alert_cooldown_seconds`：接口异常告警冷却时间（秒），默认 21600（6 小时）
+- `notify.mail`：内部邮件网关配置
+  - `url`：网关发信地址（Mail-api，监听 `127.0.0.1:8095`；public 模式下必须带 token，收件人需在网关白名单内，限流 5 封/分钟）
+  - 网关 token 取值优先级：环境变量 `token_env` > `token_file` > 明文 `token`
+  - `to`：收件人列表，**必须与网关白名单一致**；公开模板留空，实际值放 `config.local.json`
+
+### 私有配置放 config.local.json
+
+同目录建 `config.local.json`（已被 `.gitignore` 排除），内容会递归覆盖 `config.json`：
+
+```json
+{
+  "notify": {
+    "mail": {
+      "to": ["你的邮箱@example.com"]
+    }
+  }
+}
+```
 
 ## 运行
 
@@ -79,8 +104,6 @@ python monitor.py
 # 常驻循环（按 config 的 interval_seconds 轮询）
 python monitor.py --loop
 ```
-
-也可用 Windows 任务计划程序定时执行 `python monitor.py`。
 
 ## 接口说明
 

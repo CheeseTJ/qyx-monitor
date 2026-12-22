@@ -3,6 +3,7 @@ __pycache__/
 history.jsonl
 state.json
 token.txt
+config.local.json
 mitm/
 capture.jsonl
 capture.flows
