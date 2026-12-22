@@ -1,0 +1,13 @@
+{
+  "interval_seconds": 900,
+  "thresholds": {
+    "water": 2.0,
+    "power": 10.0
+  },
+  "notify": {
+    "type": "none",
+    "server": "",
+    "webhook": "",
+    "sendkey_url": ""
+  }
+}

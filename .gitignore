@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+history.jsonl
+state.json
+token.txt
+mitm/
+capture.jsonl
+capture.flows
+*.log
