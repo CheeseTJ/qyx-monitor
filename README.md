@@ -55,8 +55,8 @@ token 的 `exp` 字段可解出过期时间（约 180 天），到期后重新�
   "fetch_max_attempts": 3,
   "fetch_retry_delay_seconds": 5,
   "thresholds": {
-    "water": 2.0,
-    "power": 10.0
+    "water": 1.0,
+    "power": 20.0
   },
   "token_expiry_warn_days": 7,
   "error_alert_cooldown_seconds": 21600,
@@ -77,8 +77,8 @@ token 的 `exp` 字段可解出过期时间（约 180 天），到期后重新�
 - `interval_seconds`：轮询间隔（秒），默认 3600（1 小时）
 - `fetch_max_attempts`：单次读取最多尝试次数，默认 3（含首次）；全部失败后才发接口异常邮件
 - `fetch_retry_delay_seconds`：每次重试前的等待秒数，默认 5
-- `thresholds.water`：水表低于该读数（吨）告警，默认 2.0
-- `thresholds.power`：电表低于该读数（度）告警，默认 10.0
+- `thresholds.water`：水表低于该读数（吨）告警，默认 1.0
+- `thresholds.power`：电表低于该读数（度）告警，默认 20.0
 - `token_expiry_warn_days`：token 剩余有效期不足该天数（默认 7）时邮件提醒
 - `error_alert_cooldown_seconds`：接口异常告警冷却时间（秒），默认 21600（6 小时）
 - `notify.mail`：内部邮件网关配置

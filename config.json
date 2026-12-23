@@ -3,8 +3,8 @@
   "fetch_max_attempts": 3,
   "fetch_retry_delay_seconds": 5,
   "thresholds": {
-    "water": 2.0,
-    "power": 10.0
+    "water": 1.0,
+    "power": 20.0
   },
   "token_expiry_warn_days": 7,
   "error_alert_cooldown_seconds": 21600,
