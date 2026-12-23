@@ -301,6 +301,26 @@ def notify_error(cfg, state, err, now):
     save_state(state)
 
 
+def fetch_with_retry(cfg, token):
+    """接口偶尔抖动：最多尝试 fetch_max_attempts 次（默认 3），全失败才抛最后一次异常。"""
+    attempts = max(1, int(cfg.get("fetch_max_attempts", 3)))
+    delay = float(cfg.get("fetch_retry_delay_seconds", 5))
+    last_err = None
+    for i in range(1, attempts + 1):
+        try:
+            return fetch_devices(token)
+        except Exception as e:
+            last_err = e
+            if i < attempts:
+                print("[retry] 第 %d/%d 次读取失败：%s，%s 秒后重试" % (i, attempts, e, delay),
+                      file=sys.stderr)
+                time.sleep(delay)
+            else:
+                print("[retry] 第 %d/%d 次读取失败：%s，已尝试 %d 次" % (i, attempts, e, attempts),
+                      file=sys.stderr)
+    raise last_err
+
+
 def run_once(cfg):
     now = int(time.time())
     now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -309,7 +329,7 @@ def run_once(cfg):
     try:
         token = load_token()
         check_token_expiry(cfg, state, token, now)
-        devices = fetch_devices(token)
+        devices = fetch_with_retry(cfg, token)
     except Exception as e:
         notify_error(cfg, state, e, now)
         raise

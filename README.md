@@ -9,6 +9,7 @@
 - 低于阈值时告警（同一低值只告警一次，恢复后重置）
 - token 即将过期（默认剩余 7 天内）或已过期时告警，同一 token 只提醒一次
 - 接口/凭证异常时告警，默认 6 小时冷却期内不重复发信，恢复后自动重置
+- 读取偶发失败自动重试，默认最多尝试 3 次（间隔 5 秒），全部失败才发异常邮件
 - 告警统一走本机内部邮件网关（`scripts/Mail-api`，`127.0.0.1:8095`）
 
 ## 文件
@@ -50,7 +51,9 @@ token 的 `exp` 字段可解出过期时间（约 180 天），到期后重新�
 
 ```json
 {
-  "interval_seconds": 900,
+  "interval_seconds": 3600,
+  "fetch_max_attempts": 3,
+  "fetch_retry_delay_seconds": 5,
   "thresholds": {
     "water": 2.0,
     "power": 10.0
@@ -71,7 +74,9 @@ token 的 `exp` 字段可解出过期时间（约 180 天），到期后重新�
 }
 ```
 
-- `interval_seconds`：轮询间隔（秒），默认 900（15 分钟）
+- `interval_seconds`：轮询间隔（秒），默认 3600（1 小时）
+- `fetch_max_attempts`：单次读取最多尝试次数，默认 3（含首次）；全部失败后才发接口异常邮件
+- `fetch_retry_delay_seconds`：每次重试前的等待秒数，默认 5
 - `thresholds.water`：水表低于该读数（吨）告警，默认 2.0
 - `thresholds.power`：电表低于该读数（度）告警，默认 10.0
 - `token_expiry_warn_days`：token 剩余有效期不足该天数（默认 7）时邮件提醒

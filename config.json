@@ -1,5 +1,7 @@
 {
-  "interval_seconds": 900,
+  "interval_seconds": 3600,
+  "fetch_max_attempts": 3,
+  "fetch_retry_delay_seconds": 5,
   "thresholds": {
     "water": 2.0,
     "power": 10.0
